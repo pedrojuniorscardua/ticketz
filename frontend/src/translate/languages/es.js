@@ -1184,7 +1184,8 @@ const messages = {
           title: "Traducciones"
         },
         AIProvider: {
-          title: "Proveedor de IA"
+          title: "Proveedor de IA",
+          local: "Whisper local (sin clave)"
         },
         CloudflareAccountId: {
           title: "ID de Cuenta de Cloudflare"

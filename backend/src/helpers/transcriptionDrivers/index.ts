@@ -12,6 +12,7 @@ const cloudflareDriver = new CloudflareDriver();
 const drivers: Record<string, TranscriptionDriver> = {
   openai: openAIDriver,
   groq: openAIDriver,
+  local: openAIDriver, // Linhares: Whisper local
   cloudflare: cloudflareDriver
 };
 
