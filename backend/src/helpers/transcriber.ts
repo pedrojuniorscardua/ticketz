@@ -5,8 +5,12 @@ import AppError from "../errors/AppError";
 import { bufferToReadStreamTmp } from "./bufferToReadStreamTmp";
 import { convertAudioToOggOpus } from "./mediaConversion";
 import { getDriver, TranscriberAIOptions } from "./transcriptionDrivers";
+import { LOCAL_TRANSCRIBER_PROVIDER } from "./transcriptionDrivers/OpenAIDriver";
 
 export type { TranscriberAIOptions } from "./transcriptionDrivers";
+
+// Linhares: Whisper local (provedor "local", ver transcriptionDrivers/OpenAIDriver)
+export { LOCAL_TRANSCRIBER_PROVIDER } from "./transcriptionDrivers/OpenAIDriver";
 
 const supportedFormats = [
   "flac",
@@ -38,7 +42,7 @@ export const transcriber = async (
     throw new AppError("No audio file provided");
   }
 
-  if (!apiKey) {
+  if (!apiKey && provider !== LOCAL_TRANSCRIBER_PROVIDER) {
     throw new AppError("No OpenAI API key provided");
   }
 

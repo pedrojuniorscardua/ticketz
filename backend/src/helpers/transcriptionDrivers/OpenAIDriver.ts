@@ -16,8 +16,21 @@ const providerConfig: Record<string, providerOptions> = {
   groq: {
     baseURL: "https://api.groq.com/openai/v1",
     model: "whisper-large-v3-turbo"
+  },
+  // Linhares: Whisper rodando na propria stack (container "whisper", API
+  // compativel com a da OpenAI). O audio nao sai do servidor e nao ha chave.
+  local: {
+    baseURL: process.env.LINHARES_WHISPER_URL || "http://whisper:8000/v1",
+    model:
+      process.env.LINHARES_WHISPER_MODEL ||
+      "deepdml/faster-whisper-large-v3-turbo-ct2"
   }
 };
+
+export const LOCAL_TRANSCRIBER_PROVIDER = "local";
+
+const localLanguage = process.env.LINHARES_WHISPER_LANGUAGE || "pt";
+const localTimeoutMs = 5 * 60 * 1000;
 
 export class OpenAIDriver implements TranscriptionDriver {
   async transcribe(
@@ -26,14 +39,17 @@ export class OpenAIDriver implements TranscriptionDriver {
     options: TranscriberAIOptions
   ): Promise<string> {
     const { apiKey, provider } = options;
+    const isLocal = provider === LOCAL_TRANSCRIBER_PROVIDER;
     const openai = new OpenAI({
       baseURL: providerConfig[provider]?.baseURL || undefined,
-      apiKey
+      apiKey: apiKey || "local",
+      ...(isLocal ? { timeout: localTimeoutMs, maxRetries: 0 } : {})
     });
 
     const transcription = await openai.audio.transcriptions.create({
       file: audio,
-      model: providerConfig[provider]?.model || "whisper-1"
+      model: providerConfig[provider]?.model || "whisper-1",
+      ...(isLocal ? { language: localLanguage } : {})
     });
 
     return transcription.text;
