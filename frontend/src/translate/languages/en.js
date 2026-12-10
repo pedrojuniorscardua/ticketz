@@ -527,7 +527,10 @@ const messages = {
             "{{requester}} asked to transfer contact {{contact}}. Click to open the ticket.",
           transferredTitle: "Ticket transferred to you",
           transferred:
-            "{{from}} transferred the conversation with {{contact}} to you. Click to reply."
+            "{{from}} transferred the conversation with {{contact}} to you. Click to reply.",
+          pulledTitle: "Ticket taken over",
+          pulled:
+            "{{from}} took over the conversation with {{contact}} from you. Click to view."
         },
         tabs: {
           open: { title: "Open" },
@@ -588,6 +591,10 @@ const messages = {
             "Ask for a transfer: the current agent gets a notice and an internal note.",
           requestSent: "Transfer request sent to {{user}}.",
           requestSentAdmins: "Transfer request sent to the admins.",
+          hintPull:
+            "Take the ticket over: the current agent only gets a notice. Or ask for a transfer.",
+          pulled: "Ticket taken over. {{user}} was notified.",
+          pulledFromQueue: "Ticket taken from the queue.",
           titleOwn: "You already have an open ticket with this contact",
           own: "{{contact}} is already with you on {{connection}} since {{since}}.",
           hintOwn:
@@ -595,6 +602,7 @@ const messages = {
           buttons: {
             close: "Close",
             request: "Request transfer",
+            pull: "Take it over",
             accept: "Accept and open",
             open: "Open ticket",
             openOwn: "Open that ticket",
@@ -1456,6 +1464,11 @@ const messages = {
           "There is already an open ticket for this contact.",
         ERR_TICKET_NOT_ACTIVE: "This ticket is no longer open.",
         ERR_TRANSFER_REQUEST_OWN_TICKET: "This ticket is already yours.",
+        ERR_LINHARES_PULL_DISABLED:
+          "Taking over tickets is disabled: ask for a transfer.",
+        ERR_LINHARES_PULL_VENDOR_CONNECTION:
+          "This ticket is on another salesperson's number: ask for a transfer.",
+        ERR_LINHARES_PULL_GROUP: "Group tickets cannot be taken over.",
         ERR_LINHARES_CONNECTION_OFFLINE:
           "The chosen connection is offline. Pick another one or check the connections page.",
         ERR_LINHARES_VENDOR_CONNECTION:

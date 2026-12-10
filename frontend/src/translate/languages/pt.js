@@ -526,7 +526,10 @@ const messages = {
             "{{requester}} pediu a transferência do contato {{contact}}. Clique para abrir a conversa.",
           transferredTitle: "Conversa transferida para você",
           transferred:
-            "{{from}} transferiu para você a conversa com {{contact}}. Clique para responder."
+            "{{from}} transferiu para você a conversa com {{contact}}. Clique para responder.",
+          pulledTitle: "Conversa puxada",
+          pulled:
+            "{{from}} puxou a conversa com {{contact}}, que estava com você. Clique para ver."
         },
         tabs: {
           open: { title: "Abertas" },
@@ -588,6 +591,10 @@ const messages = {
           requestSent: "Pedido de transferência enviado para {{user}}.",
           requestSentAdmins:
             "Pedido de transferência enviado aos administradores.",
+          hintPull:
+            "Puxe a conversa para você: quem está com o contato só recebe um aviso. Se preferir, peça a transferência.",
+          pulled: "Conversa puxada. {{user}} foi avisado(a).",
+          pulledFromQueue: "Conversa puxada da fila.",
           titleOwn: "Você já tem uma conversa aberta com este contato",
           own: "{{contact}} já está com você pelo número {{connection}} desde {{since}}.",
           hintOwn:
@@ -595,6 +602,7 @@ const messages = {
           buttons: {
             close: "Fechar",
             request: "Pedir transferência",
+            pull: "Puxar para mim",
             accept: "Aceitar e abrir",
             open: "Abrir conversa",
             openOwn: "Abrir essa conversa",
@@ -1461,6 +1469,11 @@ const messages = {
         ERR_OTHER_OPEN_TICKET: "Já existe um tíquete aberto para este contato.",
         ERR_TICKET_NOT_ACTIVE: "Esta conversa não está mais aberta.",
         ERR_TRANSFER_REQUEST_OWN_TICKET: "Esta conversa já está com você.",
+        ERR_LINHARES_PULL_DISABLED:
+          "Puxar conversa está desligado: peça a transferência.",
+        ERR_LINHARES_PULL_VENDOR_CONNECTION:
+          "Essa conversa está no número de outro vendedor: peça a transferência.",
+        ERR_LINHARES_PULL_GROUP: "Conversa de grupo não pode ser puxada.",
         ERR_LINHARES_CONNECTION_OFFLINE:
           "A conexão escolhida não está conectada. Escolha outra ou verifique a página de conexões.",
         ERR_LINHARES_VENDOR_CONNECTION:

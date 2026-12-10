@@ -129,6 +129,11 @@ const NewTicketModal = ({ modalOpen, onClose, contact }) => {
       (!!blocked.queueId &&
         (user.queues || []).some(q => q.id === blocked.queueId)));
 
+  // Linhares: puxar a conversa para si (quem estava com ela so e avisado);
+  // nao vale para conversa propria nem quando da para aceitar da fila
+  const canPull =
+    !!blocked && !isOwnBlocked && !canAccept && blocked.userId !== user.id;
+
   const openBlockedTicket = () => {
     const uuid = blocked.uuid;
     setBlocked(null);
@@ -143,6 +148,25 @@ const NewTicketModal = ({ modalOpen, onClose, contact }) => {
         status: "open",
         userId: user.id
       });
+      openBlockedTicket();
+    } catch (err) {
+      toastError(err);
+    }
+    setLoading(false);
+  };
+
+  const handlePull = async () => {
+    setLoading(true);
+    try {
+      await api.post(`/tickets/${blocked.ticketId}/pull`);
+      toast.success(
+        blocked.userName
+          ? i18n.t("newTicketModal.blocked.pulled", {
+              user: blocked.userName,
+              ...noEscape
+            })
+          : i18n.t("newTicketModal.blocked.pulledFromQueue")
+      );
       openBlockedTicket();
     } catch (err) {
       toastError(err);
@@ -299,7 +323,9 @@ const NewTicketModal = ({ modalOpen, onClose, contact }) => {
           <DialogContentText>
             {canAccept
               ? i18n.t("newTicketModal.blocked.hintAccept")
-              : i18n.t("newTicketModal.blocked.hintRequest")}
+              : canPull
+                ? i18n.t("newTicketModal.blocked.hintPull")
+                : i18n.t("newTicketModal.blocked.hintRequest")}
           </DialogContentText>
         </DialogContent>
         <DialogActions>
@@ -331,9 +357,19 @@ const NewTicketModal = ({ modalOpen, onClose, contact }) => {
               {i18n.t("newTicketModal.blocked.buttons.accept")}
             </ButtonWithSpinner>
           )}
+          {canPull && (
+            <ButtonWithSpinner
+              variant="contained"
+              color="primary"
+              onClick={handlePull}
+              loading={loading}
+            >
+              {i18n.t("newTicketModal.blocked.buttons.pull")}
+            </ButtonWithSpinner>
+          )}
           {isAdmin && (
             <Button
-              variant={canAccept ? "outlined" : "contained"}
+              variant={canAccept || canPull ? "outlined" : "contained"}
               color="primary"
               onClick={openBlockedTicket}
               disabled={loading}
