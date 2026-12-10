@@ -11,32 +11,13 @@ import Whatsapp from "../../models/Whatsapp";
 import { logger } from "../../utils/logger";
 import { CreatePrivateNoteService } from "../MessageServices/PrivateNoteService";
 import UpdateTicketService from "./UpdateTicketService";
+import { pickQueueForUser, recordTicketPull } from "./LinharesTicketPulls";
 
 interface Request {
   ticketId: number;
   companyId: number;
   requesterId: number;
 }
-
-/**
- * Linhares: fila que a conversa puxada passa a ter. Fica a atual se quem puxa
- * esta nela; senao uma fila dele que tambem atende a conexao do ticket; senao
- * a primeira fila dele. Sem fila nenhuma (admin): mantem a atual.
- */
-const pickQueueForPuller = (
-  requester: User,
-  whatsapp: Whatsapp | null,
-  currentQueueId: number | null
-): number | null => {
-  const userQueueIds = (requester.queues || []).map(q => q.id);
-  if (!userQueueIds.length) return currentQueueId;
-  if (currentQueueId && userQueueIds.includes(currentQueueId)) {
-    return currentQueueId;
-  }
-  const whatsappQueueIds = (whatsapp?.queues || []).map(q => q.id);
-  const shared = userQueueIds.find(id => whatsappQueueIds.includes(id));
-  return shared || userQueueIds[0];
-};
 
 /**
  * Linhares: numero de vendedor (linhares_conexao_vendedor) so pode ser puxado
@@ -67,7 +48,8 @@ const assertNotOtherVendorConnection = async (
  * aguardando numa fila que nao e a de quem puxa). A conversa passa na hora
  * para quem puxou, sem nenhuma mensagem ao cliente; quem estava com ela
  * recebe so um aviso (toast + notificacao) e fica uma nota interna na
- * conversa. Setting linharesAllowPull = "disabled" deixa so os admins puxarem.
+ * conversa. A puxada fica registrada para o botao "Devolver".
+ * Setting linharesAllowPull = "disabled" deixa so os admins puxarem.
  */
 const PullTicketService = async ({
   ticketId,
@@ -126,11 +108,7 @@ const PullTicketService = async ({
   const previousOwner = ticket.user
     ? { id: ticket.user.id, name: ticket.user.name }
     : null;
-  const queueId = pickQueueForPuller(
-    requester,
-    ticket.whatsapp,
-    ticket.queueId
-  );
+  const queueId = pickQueueForUser(requester, ticket.whatsapp, ticket.queueId);
 
   // Sem reqUserId: a regra "nao-admin so mexe no proprio ticket" nao vale
   // aqui (quem puxa ainda nao e o dono). dontRunChatbot: nada de mensagem de
@@ -140,6 +118,14 @@ const PullTicketService = async ({
     ticketId: ticket.id,
     companyId,
     dontRunChatbot: true
+  });
+
+  await recordTicketPull({
+    ticketId: ticket.id,
+    companyId,
+    fromUserId: previousOwner?.id || null,
+    fromQueueId: ticket.queueId || null,
+    toUserId: requester.id
   });
 
   try {

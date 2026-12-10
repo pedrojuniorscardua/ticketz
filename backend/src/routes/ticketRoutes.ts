@@ -45,6 +45,20 @@ ticketRoutes.post(
   TicketController.pull
 );
 
+ticketRoutes.get(
+  "/tickets/:ticketId/pull",
+  isAuth,
+  isCompliant,
+  TicketController.showPull
+);
+
+ticketRoutes.post(
+  "/tickets/:ticketId/return",
+  isAuth,
+  isCompliant,
+  TicketController.returnPulled
+);
+
 ticketRoutes.delete(
   "/tickets/:ticketId",
   isAuth,

@@ -1311,6 +1311,14 @@ const messages = {
       messagesList: {
         header: {
           assignedTo: "Assigned to:",
+          returnPulled: {
+            button: "Give back to {{user}}",
+            buttonQueue: "Give back to the queue",
+            tooltip:
+              "You took this ticket over: give it back when you are done. The other agent is notified; the contact gets nothing.",
+            done: "Ticket given back to {{user}}.",
+            doneQueue: "Ticket given back to the queue."
+          },
           buttons: {
             return: "Return",
             resolve: "Resolve",
@@ -1469,6 +1477,8 @@ const messages = {
         ERR_LINHARES_PULL_VENDOR_CONNECTION:
           "This ticket is on another salesperson's number: ask for a transfer.",
         ERR_LINHARES_PULL_GROUP: "Group tickets cannot be taken over.",
+        ERR_LINHARES_NOTHING_TO_RETURN:
+          "There is no one to give this ticket back to.",
         ERR_LINHARES_CONNECTION_OFFLINE:
           "The chosen connection is offline. Pick another one or check the connections page.",
         ERR_LINHARES_VENDOR_CONNECTION:
