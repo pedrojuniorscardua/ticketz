@@ -38,6 +38,13 @@ ticketRoutes.post(
   TicketController.requestTransfer
 );
 
+ticketRoutes.post(
+  "/tickets/:ticketId/pull",
+  isAuth,
+  isCompliant,
+  TicketController.pull
+);
+
 ticketRoutes.delete(
   "/tickets/:ticketId",
   isAuth,

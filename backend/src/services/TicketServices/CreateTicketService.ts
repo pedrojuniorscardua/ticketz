@@ -181,7 +181,12 @@ const CreateTicketService = async ({
   }
 
   // 2. Contato com outra pessoa ou aguardando na fila: bloqueia (com detalhes).
-  const otherBlocking = activeTickets.find(t => !isOwnOpen(t));
+  // Linhares: mostra primeiro o ticket do número escolhido — é ele que a
+  // pessoa vai puxar ou pedir (os outros números ficam com quem estão).
+  const otherBlocking =
+    activeTickets.find(
+      t => !isOwnOpen(t) && t.whatsappId === defaultWhatsapp.id
+    ) || activeTickets.find(t => !isOwnOpen(t));
   if (otherBlocking) {
     throw new AppError(
       "ERR_OTHER_OPEN_TICKET",

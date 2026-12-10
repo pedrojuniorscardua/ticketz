@@ -201,8 +201,9 @@ const NotificationsPopOver = props => {
       `company-${companyId}-contact`,
       onCompanyContactNotificationsPopover
     );
-    // Linhares: outro atendente pediu a transferencia de um contato meu, ou
-    // transferiu uma conversa para mim (ela chega como nao lida)
+    // Linhares: outro atendente pediu a transferencia de um contato meu,
+    // transferiu uma conversa para mim (ela chega como nao lida) ou puxou
+    // uma conversa que estava comigo
     const onLinharesNotice = data => {
       if (!data?.ticket) return;
       let title;
@@ -227,6 +228,18 @@ const NotificationsPopOver = props => {
           data.ticket,
           ...prevState.filter(t => t.id !== data.ticket.id)
         ]);
+      } else if (data.action === "pulled") {
+        // Linhares: outro atendente puxou uma conversa que estava comigo
+        if (data.previousUserId !== user?.id) return;
+        title = i18n.t("tickets.notification.pulledTitle");
+        text = i18n.t("tickets.notification.pulled", {
+          from: data.from?.name || "?",
+          contact: data.contact?.name || data.contact?.number || "?",
+          interpolation: { escapeValue: false }
+        });
+        setNotifications(prevState =>
+          prevState.filter(t => t.id !== data.ticket.id)
+        );
       } else {
         return;
       }
