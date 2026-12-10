@@ -1313,6 +1313,14 @@ const messages = {
       messagesList: {
         header: {
           assignedTo: "Atribuído à:",
+          returnPulled: {
+            button: "Devolver para {{user}}",
+            buttonQueue: "Devolver à fila",
+            tooltip:
+              "Você puxou esta conversa: devolva quando terminar. Quem recebe é avisado e o cliente não recebe nada.",
+            done: "Conversa devolvida para {{user}}.",
+            doneQueue: "Conversa devolvida à fila."
+          },
           buttons: {
             return: "Retornar",
             resolve: "Resolver",
@@ -1474,6 +1482,8 @@ const messages = {
         ERR_LINHARES_PULL_VENDOR_CONNECTION:
           "Essa conversa está no número de outro vendedor: peça a transferência.",
         ERR_LINHARES_PULL_GROUP: "Conversa de grupo não pode ser puxada.",
+        ERR_LINHARES_NOTHING_TO_RETURN:
+          "Não há para quem devolver esta conversa.",
         ERR_LINHARES_CONNECTION_OFFLINE:
           "A conexão escolhida não está conectada. Escolha outra ou verifique a página de conexões.",
         ERR_LINHARES_VENDOR_CONNECTION:

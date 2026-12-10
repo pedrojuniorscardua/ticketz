@@ -11,6 +11,9 @@ import ShowTicketService from "../services/TicketServices/ShowTicketService";
 import UpdateTicketService from "../services/TicketServices/UpdateTicketService";
 import RequestTicketTransferService from "../services/TicketServices/RequestTicketTransferService";
 import PullTicketService from "../services/TicketServices/PullTicketService";
+import ReturnTicketService, {
+  ShowReturnablePullService
+} from "../services/TicketServices/ReturnTicketService";
 import ListTicketsServiceKanban from "../services/TicketServices/ListTicketsServiceKanban";
 
 type IndexQuery = {
@@ -277,6 +280,41 @@ export const pull = async (req: Request, res: Response): Promise<Response> => {
   );
 
   return res.status(200).json(ticket);
+};
+
+// Linhares: para quem a conversa puxada pode ser devolvida (vazio = nada)
+export const showPull = async (
+  req: Request,
+  res: Response
+): Promise<Response> => {
+  const { ticketId } = req.params;
+  const { companyId } = req.user;
+
+  const returnable = await ShowReturnablePullService(
+    Number.parseInt(ticketId, 10),
+    companyId
+  );
+
+  return res.status(200).json({ returnable });
+};
+
+// Linhares: devolver a conversa puxada ao atendente anterior (ou a fila)
+export const returnPulled = async (
+  req: Request,
+  res: Response
+): Promise<Response> => {
+  const { ticketId } = req.params;
+  const { companyId } = req.user;
+
+  const result = await updateMutex.runExclusive(async () =>
+    ReturnTicketService({
+      ticketId: Number.parseInt(ticketId, 10),
+      companyId,
+      requesterId: Number(req.user.id)
+    })
+  );
+
+  return res.status(200).json(result);
 };
 
 export const remove = async (

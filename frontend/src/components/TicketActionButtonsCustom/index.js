@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { useHistory } from "react-router-dom";
 
 import {
@@ -14,6 +14,7 @@ import api from "../../services/api";
 import TicketOptionsMenu from "../TicketOptionsMenu";
 import ButtonWithSpinner from "../ButtonWithSpinner";
 import toastError from "../../errors/toastError";
+import { toast } from "react-toastify";
 import { AuthContext } from "../../context/Auth/AuthContext";
 import { TicketsContext } from "../../context/Tickets/TicketsContext";
 import CheckCircleIcon from "@material-ui/icons/CheckCircle";
@@ -47,6 +48,50 @@ const TicketActionButtonsCustom = ({ ticket, showTabGroups }) => {
   const { user } = useContext(AuthContext);
   const { setCurrentTicket } = useContext(TicketsContext);
   const phoneContext = useContext(PhoneCallContext);
+  // Linhares: conversa puxada por mim ("Puxar para mim") pode ser devolvida
+  // a quem estava com ela (ou a fila)
+  const [returnable, setReturnable] = useState(null);
+
+  const isMine = ticket.status === "open" && ticket.userId === user?.id;
+
+  useEffect(() => {
+    setReturnable(null);
+    if (!isMine || !ticket.id) return;
+    let active = true;
+    api
+      .get(`/tickets/${ticket.id}/pull`)
+      .then(({ data }) => {
+        if (active) setReturnable(data?.returnable || null);
+      })
+      .catch(() => {
+        // sem a rota (versao antiga do backend): so nao mostra o botao
+      });
+    return () => {
+      active = false;
+    };
+  }, [ticket.id, ticket.userId, ticket.status, isMine]);
+
+  const handleReturnPulled = async () => {
+    setLoading(true);
+    try {
+      const { data } = await api.post(`/tickets/${ticket.id}/return`);
+      toast.success(
+        data?.returnedTo?.name
+          ? i18n.t("messagesList.header.returnPulled.done", {
+              user: data.returnedTo.name,
+              interpolation: { escapeValue: false }
+            })
+          : i18n.t("messagesList.header.returnPulled.doneQueue")
+      );
+      setReturnable(null);
+      setLoading(false);
+      setCurrentTicket({ id: null, code: null });
+      history.push("/tickets");
+    } catch (err) {
+      setLoading(false);
+      toastError(err);
+    }
+  };
 
   const customTheme = createTheme({
     palette: {
@@ -157,6 +202,27 @@ const TicketActionButtonsCustom = ({ ticket, showTabGroups }) => {
                 </IconButton>
               </Tooltip>
             )}
+
+          {isMine && returnable && (
+            <Tooltip title={i18n.t("messagesList.header.returnPulled.tooltip")}>
+              <span>
+                <ButtonWithSpinner
+                  loading={loading}
+                  size="small"
+                  variant="outlined"
+                  color="primary"
+                  onClick={handleReturnPulled}
+                >
+                  {returnable.userName
+                    ? i18n.t("messagesList.header.returnPulled.button", {
+                        user: returnable.userName,
+                        interpolation: { escapeValue: false }
+                      })
+                    : i18n.t("messagesList.header.returnPulled.buttonQueue")}
+                </ButtonWithSpinner>
+              </span>
+            </Tooltip>
+          )}
 
           {(!showTabGroups || !ticket.isGroup) && (
             <>
