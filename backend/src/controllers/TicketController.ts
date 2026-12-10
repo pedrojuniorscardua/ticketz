@@ -10,6 +10,7 @@ import ShowTicketUUIDService from "../services/TicketServices/ShowTicketFromUUID
 import ShowTicketService from "../services/TicketServices/ShowTicketService";
 import UpdateTicketService from "../services/TicketServices/UpdateTicketService";
 import RequestTicketTransferService from "../services/TicketServices/RequestTicketTransferService";
+import PullTicketService from "../services/TicketServices/PullTicketService";
 import ListTicketsServiceKanban from "../services/TicketServices/ListTicketsServiceKanban";
 
 type IndexQuery = {
@@ -259,6 +260,23 @@ export const requestTransfer = async (
   });
 
   return res.status(200).json(note);
+};
+
+// Linhares: puxar para si a conversa de um contato que esta com outro
+// atendente (quem estava com ela so recebe um aviso)
+export const pull = async (req: Request, res: Response): Promise<Response> => {
+  const { ticketId } = req.params;
+  const { companyId } = req.user;
+
+  const ticket = await updateMutex.runExclusive(async () =>
+    PullTicketService({
+      ticketId: Number.parseInt(ticketId, 10),
+      companyId,
+      requesterId: Number(req.user.id)
+    })
+  );
+
+  return res.status(200).json(ticket);
 };
 
 export const remove = async (
