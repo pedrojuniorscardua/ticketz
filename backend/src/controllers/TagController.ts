@@ -64,7 +64,9 @@ export const update = async (
   req: Request,
   res: Response
 ): Promise<Response> => {
-  if (req.user.profile !== "admin" && req.user.profile !== "supervisor") {
+  // Linhares: supervisor so ve conversas; as etiquetas "Carteira ..." decidem
+  // para quem o cliente vai, entao editar continua so com o admin
+  if (req.user.profile !== "admin") {
     throw new AppError("ERR_NO_PERMISSION", 403);
   }
 

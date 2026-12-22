@@ -165,7 +165,7 @@ const assignToConnectionOwner = async (
 type CarteiraOwner = ConnectionOwner & { source: string };
 
 /**
- * Linhares: fila em que o ticket deve ficar para que o dono (perfil "user")
+ * Linhares: fila em que o ticket deve ficar para que o dono (nao admin)
  * o veja na lista — a lista só mostra tickets das filas do próprio usuário.
  * Preferência: a fila atual do ticket (se o dono está nela), depois uma fila
  * do dono que também é da conexão, depois qualquer fila do dono.
@@ -189,7 +189,7 @@ const pickQueueForOwner = (
  * Linhares: "carteira" — numa conexão compartilhada, o cliente volta para o
  * vendedor dele em vez de cair na fila para qualquer um. Prioridade:
  *   1. etiqueta "Carteira <Nome>" no contato (carga da Mega) → usuário <Nome>;
- *   2. último atendente (perfil "user") de um ticket fechado do contato nos
+ *   2. último atendente (não admin) de um ticket fechado do contato nos
  *      últimos N dias (setting linharesLastAgentDays, padrão 90; "0" desliga).
  * Setting linharesCarteiraRouting = "disabled" desliga tudo sem deploy.
  * Devolve null quando não há dono válido (ou ele não tem fila): fluxo normal.
@@ -273,7 +273,7 @@ const getCarteiraOwner = async (
               AND t.status = 'closed'
               AND t.id <> :ticketId
               AND t."updatedAt" >= now() - make_interval(days => :days)
-              AND u.profile = 'user'
+              AND u.profile <> 'admin'
               ${whatsappFilter}
             ORDER BY t."updatedAt" DESC
             LIMIT 1`,
@@ -294,7 +294,7 @@ const getCarteiraOwner = async (
     const lastUser = await User.findByPk(rows[0].userId, {
       include: ["queues"]
     });
-    if (!lastUser || lastUser.profile !== "user") return null;
+    if (!lastUser || lastUser.profile === "admin") return null;
     const queueId = pickQueueForOwner(
       lastUser,
       whatsapp,

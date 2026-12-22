@@ -429,6 +429,7 @@ const messages = {
         },
         listItems: {
           adminProfile: "Administrador",
+          supervisorProfile: "Supervisor (vê as conversas dos colegas)",
           userProfile: "Usuário"
         },
         form: {
@@ -1311,6 +1312,10 @@ const messages = {
         }
       },
       messagesList: {
+        readOnly: {
+          withUser: "Somente leitura: conversa de {{user}}.",
+          noUser: "Somente leitura: conversa de outro atendente."
+        },
         header: {
           assignedTo: "Atribuído à:",
           returnPulled: {
@@ -1452,6 +1457,8 @@ const messages = {
           "O backend está iniciando e ainda não está pronto. Tentando novamente automaticamente."
       },
       backendErrors: {
+        ERR_LINHARES_SUPERVISOR_READ_ONLY:
+          "Você pode ler esta conversa, mas só quem está com ela pode responder ou alterar.",
         ERR_INTERNAL: "Erro interno do servidor. Por favor, contate o suporte.",
         ERR_UNAUTHORIZED: "Você não está autorizado a acessar este recurso.",
         ERR_FORBIDDEN: "Você não tem permissão para acessar este recurso.",

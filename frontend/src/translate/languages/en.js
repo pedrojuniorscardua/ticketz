@@ -430,6 +430,7 @@ const messages = {
         },
         listItems: {
           adminProfile: "Administrator",
+          supervisorProfile: "Supervisor (reads coworkers' chats)",
           userProfile: "User"
         },
         form: {
@@ -1309,6 +1310,10 @@ const messages = {
         }
       },
       messagesList: {
+        readOnly: {
+          withUser: "Read only: conversation handled by {{user}}.",
+          noUser: "Read only: conversation handled by another agent."
+        },
         header: {
           assignedTo: "Assigned to:",
           returnPulled: {
@@ -1447,6 +1452,8 @@ const messages = {
           "Backend is starting up and not ready yet. Retrying automatically."
       },
       backendErrors: {
+        ERR_LINHARES_SUPERVISOR_READ_ONLY:
+          "You can read this conversation, but only its owner can reply or change it.",
         ERR_INTERNAL: "Internal server error. Please contact support.",
         ERR_UNAUTHORIZED: "You are not authorized to perform this action.",
         ERR_FORBIDDEN: "You do not have permission to access this resource.",

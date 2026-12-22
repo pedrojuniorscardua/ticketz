@@ -39,6 +39,10 @@
    
  */
 
+import {
+  canSupervisorReadTicket,
+  isSupervisor
+} from "../helpers/linharesSupervisor";
 import { Server as SocketIO } from "socket.io";
 import { instrument } from "@socket.io/admin-ui";
 import { Server } from "http";
@@ -230,6 +234,9 @@ export const initIO = (httpServer: Server): SocketIO => {
             (ticket.userId === user.id || user.profile === "admin")
           ) {
             joinTicketChannel(socket, ticketId, user, counters);
+          } else if (await canSupervisorReadTicket(user, ticket)) {
+            // Linhares: supervisor acompanha ao vivo a conversa do colega
+            joinTicketChannel(socket, ticketId, user, counters);
           } else if (
             ticket.isGroup &&
             (await GetCompanySetting(
@@ -327,6 +334,11 @@ export const initIO = (httpServer: Server): SocketIO => {
             );
             socket.join(`queue-${queue.id}-pending`);
           });
+        } else if (isSupervisor(user)) {
+          // Linhares: lista "Todos" do supervisor atualiza ao vivo
+          user.queues.forEach(queue => {
+            socket.join(`queue-${queue.id}-${status}`);
+          });
         } else {
           logger.debug(`User ${user.id} cannot subscribe to ${status}`);
         }
@@ -346,6 +358,10 @@ export const initIO = (httpServer: Server): SocketIO => {
               `User ${user.id} of company ${user.companyId} leaved queue ${queue.id} pending tickets channel.`
             );
             socket.leave(`queue-${queue.id}-pending`);
+          });
+        } else if (isSupervisor(user)) {
+          user.queues.forEach(queue => {
+            socket.leave(`queue-${queue.id}-${status}`);
           });
         }
       }

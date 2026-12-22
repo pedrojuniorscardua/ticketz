@@ -217,6 +217,7 @@ const ModalUsers = ({ open, onClose, userId, companyId, companyEmail }) => {
                             required
                           >
                             <MenuItem value="admin">Admin</MenuItem>
+                            <MenuItem value="supervisor">Supervisor</MenuItem>
                             <MenuItem value="user">User</MenuItem>
                           </Field>
                         </>

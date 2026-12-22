@@ -11,7 +11,8 @@ const SimpleListService = async ({ companyId }: Params): Promise<User[]> => {
     where: {
       companyId
     },
-    attributes: ["name", "id", "email"],
+    // Linhares: profile para o supervisor saber quais conversas nao ve
+    attributes: ["name", "id", "email", "profile"],
     include: [{ model: Queue, as: "queues" }],
     order: [["id", "ASC"]]
   });

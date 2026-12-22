@@ -3,6 +3,11 @@ const rules = {
     static: []
   },
 
+  // Linhares: ve as conversas dos colegas, sem mais nada do admin
+  supervisor: {
+    static: ["tickets-manager:showall"]
+  },
+
   admin: {
     static: [
       //"dashboard:view",

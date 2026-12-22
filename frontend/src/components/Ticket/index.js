@@ -20,6 +20,8 @@ import { AuthContext } from "../../context/Auth/AuthContext";
 import { TagsContainer } from "../TagsContainer";
 import { SocketContext } from "../../context/Socket/SocketContext";
 import useSettings from "../../hooks/useSettings";
+import { isReadOnlyForUser } from "../../helpers/linharesSupervisor";
+import { i18n } from "../../translate/i18n";
 
 const drawerWidth = 320;
 
@@ -54,6 +56,12 @@ const useStyles = makeStyles(theme => ({
       duration: theme.transitions.duration.enteringScreen
     }),
     marginRight: 0
+  },
+  readOnlyNotice: {
+    padding: theme.spacing(1.5),
+    textAlign: "center",
+    color: theme.palette.text.secondary,
+    borderTop: `1px solid ${theme.palette.divider}`
   },
   drawerShade: {
     display: "none",
@@ -170,6 +178,9 @@ const Ticket = () => {
     };
   }, [ticketId, ticket, history, socketManager]);
 
+  // Linhares: supervisor lendo a conversa de um colega
+  const readOnly = isReadOnlyForUser(user, ticket);
+
   const handleDrawerOpen = () => {
     setDrawerOpen(true);
   };
@@ -198,9 +209,21 @@ const Ticket = () => {
           ticketId={ticket.id}
           isGroup={ticket.isGroup}
           // Linhares: ver uma conversa pendente não a marca como lida
-          markAsRead={ticket.status !== "pending"}
+          markAsRead={ticket.status !== "pending" && !readOnly}
+          readOnly={readOnly}
         ></MessagesList>
-        <MessageInput ticket={ticket} showTabGroups />
+        {readOnly ? (
+          <Paper square elevation={0} className={classes.readOnlyNotice}>
+            {ticket.user?.name
+              ? i18n.t("messagesList.readOnly.withUser", {
+                  user: ticket.user.name,
+                  interpolation: { escapeValue: false }
+                })
+              : i18n.t("messagesList.readOnly.noUser")}
+          </Paper>
+        ) : (
+          <MessageInput ticket={ticket} showTabGroups />
+        )}
       </>
     );
   };
@@ -222,14 +245,21 @@ const Ticket = () => {
         ></div>
         <TicketHeader loading={loading}>
           {renderTicketInfo()}
-          <TicketActionButtons ticket={ticket} showTabGroups={showTabGroups} />
+          {!readOnly && (
+            <TicketActionButtons
+              ticket={ticket}
+              showTabGroups={showTabGroups}
+            />
+          )}
         </TicketHeader>
-        <Paper>
-          <TagsContainer
-            ticket={["ticket", "both"].includes(tagsMode) && ticket}
-            contact={tagsMode === "contact" && contact}
-          />
-        </Paper>
+        {!readOnly && (
+          <Paper>
+            <TagsContainer
+              ticket={["ticket", "both"].includes(tagsMode) && ticket}
+              contact={tagsMode === "contact" && contact}
+            />
+          </Paper>
+        )}
         <ReplyMessageProvider>
           <EditMessageProvider>{renderMessagesList()}</EditMessageProvider>
         </ReplyMessageProvider>
