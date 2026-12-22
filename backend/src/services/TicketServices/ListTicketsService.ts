@@ -22,6 +22,10 @@ import TicketTag from "../../models/TicketTag";
 import Whatsapp from "../../models/Whatsapp";
 import { GetCompanySetting } from "../../helpers/CheckSettings";
 import ContactTag from "../../models/ContactTag";
+import {
+  getAdminUserIds,
+  isSupervisor
+} from "../../helpers/linharesSupervisor";
 
 interface Request {
   isSearch?: boolean;
@@ -155,6 +159,24 @@ const ListTicketsService = async ({
     if (groupsTab) {
       whereCondition.isGroup = groups === "true";
     }
+  }
+
+  // Linhares: o supervisor ve as conversas dos colegas, so nas filas DELE (o
+  // queueIds vem do navegador) e sem as que estao com administradores. Tudo em
+  // andedOrs porque os filtros de data abaixo refazem o whereCondition.
+  if (showAll === "true" && isSupervisor(user)) {
+    const ownQueueIds = user.queues.map(queue => queue.id);
+    andedOrs.length = 0;
+    andedOrs.push(
+      { queueId: { [Op.in]: intersection(queueIds, ownQueueIds) } },
+      {
+        [Op.or]: [
+          { userId },
+          { userId: null },
+          { userId: { [Op.notIn]: await getAdminUserIds(companyId) } }
+        ]
+      }
+    );
   }
 
   if (status) {

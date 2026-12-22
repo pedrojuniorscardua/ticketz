@@ -43,6 +43,7 @@ import { isMobile } from "../../helpers/isMobile";
 import pastRelativeDate from "../../helpers/pastRelativeDate";
 import TagsLine from "../TagsLine";
 import useSettings from "../../hooks/useSettings";
+import { isReadOnlyForUser } from "../../helpers/linharesSupervisor";
 
 const useStyles = makeStyles(theme => ({
   ticket: {
@@ -338,7 +339,8 @@ const TicketListItemCustom = ({
           <>
             {["open", "pending"].includes(ticket.status) &&
               (groupActionButtons || !ticket.isGroup) &&
-              allowClose && (
+              allowClose &&
+              !isReadOnlyForUser(user, ticket) && (
                 <Tooltip title="Fechar Conversa">
                   <ClearOutlinedIcon
                     onClick={() => handleCloseTicket(ticket.id)}

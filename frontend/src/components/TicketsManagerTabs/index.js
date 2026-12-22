@@ -1,4 +1,10 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, {
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
 import { useHistory } from "react-router-dom";
 
 import { makeStyles } from "@material-ui/core/styles";
@@ -32,6 +38,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPeopleGroup } from "@fortawesome/free-solid-svg-icons";
 import useSettings from "../../hooks/useSettings";
 import { ContactSelect } from "../ContactSelect";
+import { isSupervisor } from "../../helpers/linharesSupervisor";
 
 const useStyles = makeStyles(theme => ({
   ticketsWrapper: {
@@ -129,6 +136,9 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
+// Linhares: referencia fixa para nao recarregar a lista a cada render
+const NO_USERS_FILTER = [];
+
 const TicketsManagerTabs = () => {
   const classes = useStyles();
   const history = useHistory();
@@ -157,13 +167,38 @@ const TicketsManagerTabs = () => {
   const [selectedUserIds, setSelectedUserIds] = useState([]);
   const [usersList, setUsersList] = useState([]);
 
+  const supervisor = isSupervisor(user);
+
   useEffect(() => {
-    if (profile !== "admin") return;
+    if (profile !== "admin" && !supervisor) return;
     api
       .get("/users/list")
       .then(({ data }) => setUsersList(Array.isArray(data) ? data : []))
       .catch(() => setUsersList([]));
-  }, [profile]);
+  }, [profile, supervisor]);
+
+  // Linhares: o supervisor nao ve conversas que estao com administradores
+  const filterUsers = useMemo(
+    () =>
+      supervisor
+        ? usersList.filter(
+            u =>
+              u.profile !== "admin" &&
+              u.queues?.some(q => user.queues.some(uq => uq.id === q.id))
+          )
+        : usersList,
+    [supervisor, usersList, user.queues]
+  );
+  const visibleOwnerIds = useMemo(
+    () =>
+      supervisor
+        ? usersList.filter(u => u.profile !== "admin").map(u => u.id)
+        : undefined,
+    [supervisor, usersList]
+  );
+  // o filtro por usuario so vale com "Todos" ligado
+  const usersFilter =
+    supervisor && !showAllTickets ? NO_USERS_FILTER : selectedUserIds;
 
   const { getSetting } = useSettings();
   const [showTabGroups, setShowTabGroups] = useState(false);
@@ -315,7 +350,7 @@ const TicketsManagerTabs = () => {
             >
               {i18n.t("ticketsManager.buttons.newTicket")}
             </Button>
-            {tab === "open" && (
+            {(tab === "open" || (supervisor && tab === "closed")) && (
               <Can
                 role={user.profile}
                 perform="tickets-manager:showall"
@@ -361,12 +396,13 @@ const TicketsManagerTabs = () => {
               />
             </div>
           )}
-          {profile === "admin" && tab !== "search" && (
+          {(profile === "admin" || (supervisor && showAllTickets)) &&
+            tab !== "search" && (
             <div className={classes.filterItem}>
               <TicketsFilterSelect
                 width="100%"
                 label={i18n.t("ticketsFilterSelect.users")}
-                options={usersList}
+                options={filterUsers}
                 selectedIds={selectedUserIds}
                 onChange={values => setSelectedUserIds(values)}
               />
@@ -415,7 +451,8 @@ const TicketsManagerTabs = () => {
             showAll={showAllTickets}
             selectedQueueIds={selectedQueueIds}
             whatsappIds={selectedWhatsappIds}
-            users={selectedUserIds}
+            users={usersFilter}
+            visibleOwnerIds={visibleOwnerIds}
             updateCount={val => setOpenCount(val)}
             style={applyPanelStyle("open")}
             setTabOpen={setTabOpen}
@@ -425,7 +462,8 @@ const TicketsManagerTabs = () => {
             status="pending"
             selectedQueueIds={selectedQueueIds}
             whatsappIds={selectedWhatsappIds}
-            users={selectedUserIds}
+            users={usersFilter}
+            visibleOwnerIds={visibleOwnerIds}
             updateCount={val => setPendingCount(val)}
             style={applyPanelStyle("pending")}
             setTabOpen={setTabOpen}
@@ -436,10 +474,11 @@ const TicketsManagerTabs = () => {
       <TabPanel value={tab} name="closed" className={classes.ticketsWrapper}>
         <TicketsList
           status="closed"
-          showAll={true}
+          showAll={supervisor ? showAllTickets : true}
           selectedQueueIds={selectedQueueIds}
           whatsappIds={selectedWhatsappIds}
-          users={selectedUserIds}
+          users={usersFilter}
+          visibleOwnerIds={visibleOwnerIds}
           showTabGroups={showTabGroups}
         />
       </TabPanel>
@@ -449,7 +488,8 @@ const TicketsManagerTabs = () => {
           showAll={true}
           selectedQueueIds={selectedQueueIds}
           whatsappIds={selectedWhatsappIds}
-          users={selectedUserIds}
+          users={usersFilter}
+          visibleOwnerIds={visibleOwnerIds}
           showTabGroups={showTabGroups}
         />
       </TabPanel>
@@ -473,6 +513,7 @@ const TicketsManagerTabs = () => {
           contactId={selectedContact}
           tags={selectedTags}
           users={selectedUsers}
+          visibleOwnerIds={visibleOwnerIds}
           selectedQueueIds={selectedQueueIds}
           whatsappIds={selectedWhatsappIds}
           showTabGroups={showTabGroups}

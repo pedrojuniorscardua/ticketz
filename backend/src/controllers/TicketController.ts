@@ -2,6 +2,12 @@ import { Request, Response } from "express";
 import { Mutex } from "async-mutex";
 import { getIO } from "../libs/socket";
 import Ticket from "../models/Ticket";
+import AppError from "../errors/AppError";
+import ShowUserService from "../services/UserServices/ShowUserService";
+import {
+  canSupervisorReadTicket,
+  isSupervisor
+} from "../helpers/linharesSupervisor";
 
 import CreateTicketService from "../services/TicketServices/CreateTicketService";
 import DeleteTicketService from "../services/TicketServices/DeleteTicketService";
@@ -226,6 +232,15 @@ export const showFromUUID = async (
   const { uuid } = req.params;
 
   const ticket: Ticket = await ShowTicketUUIDService(uuid);
+
+  // Linhares: link direto nao abre ao supervisor conversa fora do alcance dele
+  if (
+    isSupervisor(req.user) &&
+    !ticket.isGroup &&
+    !(await canSupervisorReadTicket(await ShowUserService(req.user.id), ticket))
+  ) {
+    throw new AppError("ERR_NO_PERMISSION", 403);
+  }
 
   return res.status(200).json(ticket);
 };

@@ -6,6 +6,10 @@ import ShowTicketService from "../TicketServices/ShowTicketService";
 import Queue from "../../models/Queue";
 import User from "../../models/User";
 import { GetCompanySetting } from "../../helpers/CheckSettings";
+import {
+  canSupervisorReadTicket,
+  isSupervisor
+} from "../../helpers/linharesSupervisor";
 
 interface Request {
   ticketId: string;
@@ -39,6 +43,15 @@ const ListMessagesService = async ({
   }
 
   if (ticket.companyId !== companyId) {
+    throw new AppError("ERR_NO_PERMISSION", 403);
+  }
+
+  // Linhares: supervisor so le conversa das filas dele e nunca a de um admin
+  if (
+    isSupervisor(user) &&
+    !ticket.isGroup &&
+    !(await canSupervisorReadTicket(user, ticket))
+  ) {
     throw new AppError("ERR_NO_PERMISSION", 403);
   }
 

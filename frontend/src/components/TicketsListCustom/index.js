@@ -187,6 +187,7 @@ const TicketsListCustom = props => {
     showAll,
     selectedQueueIds,
     whatsappIds,
+    visibleOwnerIds,
     updateCount,
     style,
     setTabOpen,
@@ -253,7 +254,7 @@ const TicketsListCustom = props => {
       t => queueIds.indexOf(t.queueId) > -1
     );
 
-    if (profile === "user") {
+    if (profile !== "admin") {
       dispatch({ type: "LOAD_TICKETS", payload: filteredTickets });
     } else {
       dispatch({ type: "LOAD_TICKETS", payload: tickets });
@@ -264,8 +265,17 @@ const TicketsListCustom = props => {
     const companyId = localStorage.getItem("companyId");
     const socket = socketManager.GetSocket(companyId);
 
+    // Linhares: supervisor nao ve conversa que esta com administrador
+    // (visibleOwnerIds so existe para ele)
+    const ownerHidden = ticket =>
+      !!visibleOwnerIds &&
+      !!ticket.userId &&
+      ticket.userId !== user?.id &&
+      visibleOwnerIds.indexOf(ticket.userId) === -1;
+
     const shouldUpdateTicket = ticket => {
       return (
+        !ownerHidden(ticket) &&
         (!isSearch || !searchParam) &&
         (!contactId || ticket.contactId === contactId) &&
         (!tags?.length ||
@@ -335,7 +345,9 @@ const TicketsListCustom = props => {
 
       if (
         data.action === "update" &&
-        (notBelongsToUserQueues(data.ticket) || notMatchesFilters(data.ticket))
+        (notBelongsToUserQueues(data.ticket) ||
+          notMatchesFilters(data.ticket) ||
+          ownerHidden(data.ticket))
       ) {
         dispatch({ type: "DELETE_TICKET", payload: data.ticket?.id });
       }
@@ -361,7 +373,7 @@ const TicketsListCustom = props => {
 
       const queueIds = queues.map(q => q.id);
       if (
-        profile === "user" &&
+        profile !== "admin" &&
         (queueIds.indexOf(data.ticket?.queue?.id) === -1 ||
           data.ticket.queue === null)
       ) {
@@ -446,6 +458,7 @@ const TicketsListCustom = props => {
     user,
     selectedQueueIds,
     whatsappIds,
+    visibleOwnerIds,
     contactId,
     tags,
     users,

@@ -301,8 +301,7 @@ const Tags = () => {
                   <TableCell align="center">{tag.ticketsCount}</TableCell>
                   <TableCell align="center">
                     <>
-                      {(user.profile === "admin" ||
-                        user.profile === "supervisor") && (
+                      {user.profile === "admin" && (
                         <IconButton
                           size="small"
                           onClick={() => handleEditTag(tag)}
@@ -311,8 +310,7 @@ const Tags = () => {
                         </IconButton>
                       )}
 
-                      {(user.profile === "admin" ||
-                        user.profile === "supervisor") && (
+                      {user.profile === "admin" && (
                         <IconButton
                           size="small"
                           onClick={e => {

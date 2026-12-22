@@ -3,6 +3,11 @@ import fs from "fs";
 import AppError from "../errors/AppError";
 
 import SetTicketMessagesAsRead from "../helpers/SetTicketMessagesAsRead";
+import {
+  assertSupervisorOwnsMessage,
+  assertSupervisorOwnsTicket,
+  isSupervisor
+} from "../helpers/linharesSupervisor";
 import { getIO } from "../libs/socket";
 import Queue from "../models/Queue";
 import User from "../models/User";
@@ -78,7 +83,16 @@ export const index = async (req: Request, res: Response): Promise<Response> => {
     minUpdatedAt
   });
 
-  if (ticket.channel === "whatsapp" && markAsRead === "true") {
+  // Linhares: o supervisor lendo a conversa de um colega nao da o "visto" ao
+  // cliente nem zera as nao lidas do dono
+  const readingAsSupervisor =
+    isSupervisor(user) && !ticket.isGroup && ticket.userId !== user.id;
+
+  if (
+    ticket.channel === "whatsapp" &&
+    markAsRead === "true" &&
+    !readingAsSupervisor
+  ) {
     SetTicketMessagesAsRead(ticket);
   }
 
@@ -143,6 +157,7 @@ export const store = async (req: Request, res: Response): Promise<Response> => {
 
   const ticket = await ShowTicketService(ticketId, companyId);
   const { channel } = ticket;
+  assertSupervisorOwnsTicket(req.user, ticket);
 
   // Linhares: nota interna nao vai ao WhatsApp (so texto)
   const isPrivate = [true, "true"].includes(req.body.isPrivate);
@@ -210,6 +225,7 @@ export const react = async (req: Request, res: Response): Promise<Response> => {
   }
 
   const ticket = await ShowTicketService(ticketId, companyId);
+  assertSupervisorOwnsTicket(req.user, ticket);
   const wbot = getWbot(ticket.whatsappId);
 
   if (!wbot) {
@@ -238,6 +254,8 @@ export const edit = async (req: Request, res: Response): Promise<Response> => {
   const { companyId } = req.user;
   const userId = Number(req.user.id) || null;
   const { body }: MessageData = req.body;
+
+  await assertSupervisorOwnsMessage(req.user, messageId);
 
   const note = await Message.findOne({
     where: { id: messageId, companyId, isPrivate: true }
@@ -274,6 +292,8 @@ export const remove = async (
 ): Promise<Response> => {
   const { messageId } = req.params;
   const { companyId } = req.user;
+
+  await assertSupervisorOwnsMessage(req.user, messageId);
 
   const note = await Message.findOne({
     where: { id: messageId, companyId, isPrivate: true }
@@ -344,6 +364,8 @@ export const forward = async (
   if (message.isPrivate) {
     throw new AppError("ERR_PRIVATE_NOTE_NOT_ALLOWED", 400);
   }
+
+  assertSupervisorOwnsTicket(req.user, message.ticket);
 
   const contact = await Contact.findByPk(contactId);
 
