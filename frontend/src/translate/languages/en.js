@@ -568,6 +568,15 @@ const messages = {
           accept: "Accept"
         }
       },
+      linharesConversa: {
+        abrindo: "Opening the chat with {{quem}}…",
+        naoAbriu: "The chat with {{quem}} was not opened",
+        nada: "No chat to open. Click the WhatsApp button in MEGA.",
+        deNovo: "Try again",
+        atendimentos: "Go to tickets",
+        depoisDeEntrar: "Sign in to open the chat with {{quem}}. No user here?",
+        noComputador: "Open in this computer's WhatsApp"
+      },
       newTicketModal: {
         title: "Create Ticket",
         fieldLabel: "Type to search for contact",

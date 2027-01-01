@@ -11,6 +11,7 @@ import { SocketContext } from "../../context/Socket/SocketContext";
 import { clearAllCachedSettings } from "../../helpers/settingsCache";
 import moment from "moment";
 import { decodeToken } from "react-jwt";
+import { pedidoGuardado } from "../../helpers/linharesConversa";
 
 let apiInterceptorsRegistered = false;
 
@@ -171,7 +172,10 @@ const useAuth = () => {
     } else {
       toast.success(i18n.t("auth.toasts.success"));
     }
-    if (data.user.profile === "admin" && !data.user.hideAdminUI) {
+    if (pedidoGuardado()) {
+      // Linhares: o MEGA pediu uma conversa antes do login
+      history.push("/conversa");
+    } else if (data.user.profile === "admin" && !data.user.hideAdminUI) {
       history.push("/");
     } else {
       history.push("/tickets");

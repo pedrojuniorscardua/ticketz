@@ -32,6 +32,12 @@ import Annoucements from "../pages/Annoucements";
 import Chat from "../pages/Chat";
 import ToDoList from "../pages/ToDoList/";
 import Subscription from "../pages/Subscription/";
+import LinharesConversa from "../pages/LinharesConversa";
+import { guardarPedido } from "../helpers/linharesConversa";
+
+// Linhares: antes de qualquer rota, que sem login manda para outra página e
+// perderia o que veio depois do #
+guardarPedido();
 
 const Routes = () => {
   const [showCampaigns, setShowCampaigns] = useState(false);
@@ -76,6 +82,12 @@ const Routes = () => {
                   exact
                   path="/schedules"
                   component={Schedules}
+                  isPrivate
+                />
+                <Route
+                  exact
+                  path="/conversa"
+                  component={LinharesConversa}
                   isPrivate
                 />
                 <Route exact path="/todolist" component={ToDoList} isPrivate />

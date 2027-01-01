@@ -29,6 +29,11 @@ import useSettings from "../../hooks/useSettings";
 import { getBackendURL } from "../../services/config";
 import ColorModeContext from "../../layout/themeContext";
 import { loadJSON } from "../../helpers/loadJSON";
+import {
+  formatarNumero,
+  linkNoComputador,
+  pedidoGuardado
+} from "../../helpers/linharesConversa";
 
 const gitinfo = loadJSON("/gitinfo.json");
 
@@ -375,6 +380,9 @@ const Login = () => {
     }));
   };
 
+  // Linhares: veio do MEGA para abrir uma conversa
+  const [pedido] = useState(pedidoGuardado);
+
   const handlSubmit = event => {
     event.preventDefault();
     handleLogin(user);
@@ -516,6 +524,21 @@ const Login = () => {
                       alt={i18n.t("login.title")}
                     />
                   </div>
+                  {pedido && (
+                    <Typography variant="body2" align="center" role="status">
+                      {i18n.t("linharesConversa.depoisDeEntrar", {
+                        quem: pedido.nome || formatarNumero(pedido.numero),
+                        interpolation: { escapeValue: false }
+                      })}{" "}
+                      <Link
+                        href={linkNoComputador(pedido)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {i18n.t("linharesConversa.noComputador")}
+                      </Link>
+                    </Typography>
+                  )}
                   <form
                     className={classes.form}
                     noValidate

@@ -566,6 +566,16 @@ const messages = {
           accept: "Aceitar"
         }
       },
+      linharesConversa: {
+        abrindo: "Abrindo a conversa com {{quem}}…",
+        naoAbriu: "A conversa com {{quem}} não foi aberta",
+        nada: "Nenhuma conversa para abrir. Clique no botão do WhatsApp, no MEGA.",
+        deNovo: "Tentar de novo",
+        atendimentos: "Ir para os atendimentos",
+        depoisDeEntrar:
+          "Entre para abrir a conversa com {{quem}}. Sem usuário aqui?",
+        noComputador: "Abrir no WhatsApp do computador"
+      },
       newTicketModal: {
         title: "Criar Ticket",
         fieldLabel: "Digite para pesquisar o contato",

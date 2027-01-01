@@ -53,7 +53,13 @@ const NewTicketModal = ({ modalOpen, onClose, contact }) => {
   }, [contact]);
 
   useEffect(() => {
-    setSelectedQueue("");
+    // Linhares: a fila da última conversa com o contato ou, para quem só tem
+    // uma, ela mesma (sem isso a pessoa escolhia a única opção toda vez)
+    const queues = user.queues || [];
+    const suggestedQueue =
+      queues.find(q => q.id === Number(contact?.queueId)) ||
+      (queues.length === 1 ? queues[0] : null);
+    setSelectedQueue(suggestedQueue ? suggestedQueue.id : "");
     setBlocked(null);
     if (!modalOpen) return;
     let lastUsed = null;
@@ -135,10 +141,10 @@ const NewTicketModal = ({ modalOpen, onClose, contact }) => {
     !!blocked && !isOwnBlocked && !canAccept && blocked.userId !== user.id;
 
   const openBlockedTicket = () => {
-    const uuid = blocked.uuid;
+    const { uuid, ticketId } = blocked;
     setBlocked(null);
     setSelectedContact(null);
-    onClose({ uuid });
+    onClose({ id: ticketId, uuid });
   };
 
   const handleAcceptBlocked = async () => {

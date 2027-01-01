@@ -869,7 +869,12 @@ const MessageInputCustom = props => {
   const [currentPresence, setCurrentPresence] = useState(null);
   const [presenceTimeout, setPresenceTimeout] = useState(null);
 
+  // Linhares: ao abrir a conversa o campo ainda está vazio, e isso apagava o
+  // rascunho antes de ele ser lido logo abaixo. Só grava depois da leitura.
+  const draftReadFor = useRef(null);
+
   useEffect(() => {
+    if (draftReadFor.current !== ticketId) return;
     if (!inputMessage) {
       sessionStorage.removeItem("messageDraft-" + ticketId);
       return;
@@ -878,6 +883,7 @@ const MessageInputCustom = props => {
   }, [inputMessage]);
 
   useEffect(() => {
+    draftReadFor.current = ticketId;
     const draftMessage = sessionStorage.getItem("messageDraft-" + ticketId);
     if (draftMessage) {
       setInputMessage(draftMessage);
