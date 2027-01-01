@@ -92,7 +92,18 @@ export const minhasConversas = async (contactId, user) => {
     .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
 };
 
-/** A mensagem fica escrita na conversa, para a pessoa conferir e enviar (MessageInputCustom lê este rascunho). */
+/**
+ * A mensagem fica escrita na conversa, para a pessoa conferir e enviar (MessageInputCustom lê este rascunho).
+ * O que ela já tinha digitado ali continua, em cima; a mensagem anterior do MEGA em que ela nem mexeu dá lugar à nova.
+ */
 export const deixarEscrito = (ticketId, texto) => {
-  if (texto) sessionStorage.setItem(`messageDraft-${ticketId}`, texto);
+  if (!texto) return;
+  const campo = `messageDraft-${ticketId}`;
+  const doMega = `${CHAVE}-${ticketId}`;
+  const escrito = sessionStorage.getItem(campo) || "";
+  const dela = escrito !== sessionStorage.getItem(doMega) ? escrito : "";
+  if (dela.includes(texto)) return;
+  const novo = dela.trim() ? `${dela}\n\n${texto}` : texto;
+  sessionStorage.setItem(campo, novo);
+  sessionStorage.setItem(doMega, novo);
 };

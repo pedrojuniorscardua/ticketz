@@ -11,7 +11,7 @@ import { SocketContext } from "../../context/Socket/SocketContext";
 import { clearAllCachedSettings } from "../../helpers/settingsCache";
 import moment from "moment";
 import { decodeToken } from "react-jwt";
-import { pedidoGuardado } from "../../helpers/linharesConversa";
+import { esquecerPedido, pedidoGuardado } from "../../helpers/linharesConversa";
 
 let apiInterceptorsRegistered = false;
 
@@ -250,6 +250,7 @@ const useAuth = () => {
       localStorage.removeItem("userId");
       localStorage.removeItem("cshow");
       localStorage.removeItem("impersonated");
+      esquecerPedido(); // Linhares: era de quem saiu
       api.defaults.headers.Authorization = undefined;
 
       setLoading(false);

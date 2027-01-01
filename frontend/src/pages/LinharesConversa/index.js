@@ -4,7 +4,7 @@
 //    sozinha de propósito: fechar uma conversa manda a pesquisa de satisfação,
 //    mesmo que ninguém tenha escrito nada
 // A mensagem do MEGA fica escrita na conversa. Nada é enviado por aqui.
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { useHistory } from "react-router-dom";
 import Button from "@material-ui/core/Button";
 import CircularProgress from "@material-ui/core/CircularProgress";
@@ -71,7 +71,13 @@ const LinharesConversa = () => {
     return () => window.removeEventListener("hashchange", ouvir);
   }, []);
 
+  // A criação leva um instante: se nesse meio-tempo clicaram em outra pessoa no
+  // MEGA, a resposta que chega é de quem já não interessa
+  const pedidoAtual = useRef(pedido);
+  pedidoAtual.current = pedido;
+
   const irPara = ticket => {
+    if (pedidoAtual.current !== pedido) return;
     deixarEscrito(ticket.id, pedido.texto);
     esquecerPedido();
     history.replace(`/tickets/${ticket.uuid}`);
@@ -114,7 +120,8 @@ const LinharesConversa = () => {
 
   const fechouJanela = ticket => {
     if (ticket?.uuid) irPara(ticket);
-    else {
+    else if (pedidoAtual.current === pedido) {
+      esquecerPedido(); // desistiu: não volta sozinho num login seguinte
       setContato(null);
       setDesistiu(true);
     }
